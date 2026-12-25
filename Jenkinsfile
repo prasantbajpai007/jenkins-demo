@@ -1,6 +1,9 @@
 pipeline {
     agent any
 
+     tools {
+            maven 'maven' // Must match the exact Name you set in Jenkins Tools
+         }
     environment {
         APP_NAME = "jenkins-demo-app"
         DEPLOY_DIR = "C:\\temp\\jenkins-deploy" // Local folder acting as our "server"
