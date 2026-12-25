@@ -54,15 +54,15 @@ pipeline {
         }
 
         stage('6. Deploy') {
-            steps {
-                echo "Deploying artifact to ${DEPLOY_DIR}..."
-                bat """
-                    if not exist "${DEPLOY_DIR}" mkdir "${DEPLOY_DIR}"
-                    copy /Y target\\*.jar "${DEPLOY_DIR}\\"
-                    java -jar "${DEPLOY_DIR}\\${APP_NAME}-1.0.0.jar"
-                """
-            }
-        }
+                    steps {
+                        echo "Deploying artifact to ${DEPLOY_DIR}..."
+                        bat """
+                            if not exist "${DEPLOY_DIR}" mkdir "${DEPLOY_DIR}"
+                            copy /Y target\\*.jar "${DEPLOY_DIR}\\"
+                            java -cp "${DEPLOY_DIR}\\jenkins_demo-1.0-SNAPSHOT.jar" com.demo.App
+                        """
+                    }
+                }
     }
 
     post {
