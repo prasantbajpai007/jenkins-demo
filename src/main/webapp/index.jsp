@@ -5,6 +5,6 @@
 </head>
 <body>
     <h1>Hello from Jenkins + Apache Tomcat!</h1>
-    <p>Automated deployment succeeded.</p>
+    <p>Automated deployment succeeded with automatic Build Triggered.</p>
 </body>
 </html>
