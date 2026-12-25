@@ -8,7 +8,7 @@ pipeline {
 
     environment {
         APP_NAME = "jenkins-demo"
-        TOMCAT_WEBAPPS = "C:\TEMP\apache-tomcat-9.0.125-windows-x64\apache-tomcat-9.0.125\webapps" // Update to your actual path
+        TOMCAT_WEBAPPS = "C:/TEMP/apache-tomcat-9.0.125-windows-x64/apache-tomcat-9.0.125/webapps" // Update to your actual path
     }
 
     stages {
