@@ -1,13 +1,14 @@
 pipeline {
     agent any
 
-     tools {
-            maven 'maven' // Must match the exact Name you set in Jenkins Tools
-            jdk 'jdk'
-         }
+    tools {
+        maven 'maven'
+        jdk 'JDK17'
+    }
+
     environment {
-        APP_NAME = "jenkins-demo-app"
-        DEPLOY_DIR = "C:\\temp\\jenkins-deploy" // Local folder acting as our "server"
+        APP_NAME = "jenkins-demo"
+        TOMCAT_WEBAPPS = "C:\TEMP\apache-tomcat-9.0.125-windows-x64\apache-tomcat-9.0.125\webapps" // Update to your actual path
     }
 
     stages {
@@ -21,7 +22,7 @@ pipeline {
         stage('2. Build (Compile)') {
             steps {
                 echo "Compiling ${APP_NAME}..."
-                bat 'mvn clean compile' // Use 'sh' if running Jenkins on Linux/Mac
+                bat 'mvn clean compile'
             }
         }
 
@@ -32,7 +33,6 @@ pipeline {
             }
             post {
                 always {
-                    // Publishes JUnit test results as a graph in Jenkins UI
                     junit 'target/surefire-reports/*.xml'
                 }
             }
@@ -41,39 +41,35 @@ pipeline {
         stage('4. Code Quality Check') {
             steps {
                 echo "Simulating SonarQube static analysis & quality gate..."
-                // In companies: withSonarQubeEnv('SonarQube') { bat 'mvn sonar:sonar' }
             }
         }
 
         stage('5. Package & Archive') {
             steps {
-                echo "Packaging JAR artifact..."
+                echo "Packaging WAR artifact..."
                 bat 'mvn package -DskipTests'
-                archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+                archiveArtifacts artifacts: 'target/*.war', fingerprint: true
             }
         }
 
-        stage('6. Deploy') {
-                    steps {
-                        echo "Deploying artifact to ${DEPLOY_DIR}..."
-                        bat """
-                            if not exist "${DEPLOY_DIR}" mkdir "${DEPLOY_DIR}"
-                            copy /Y target\\*.jar "${DEPLOY_DIR}\\"
-                            java -cp "${DEPLOY_DIR}\\jenkins_demo-1.0-SNAPSHOT.jar" com.demo.App
-                        """
-                    }
-                }
+        stage('6. Deploy to Tomcat') {
+            steps {
+                echo "Deploying ${APP_NAME}.war to local Tomcat..."
+                bat """
+                    if exist "${TOMCAT_WEBAPPS}\\${APP_NAME}" rmdir /S /Q "${TOMCAT_WEBAPPS}\\${APP_NAME}"
+                    if exist "${TOMCAT_WEBAPPS}\\${APP_NAME}.war" del /Q "${TOMCAT_WEBAPPS}\\${APP_NAME}.war"
+                    copy /Y "target\\${APP_NAME}.war" "${TOMCAT_WEBAPPS}\\"
+                """
+            }
+        }
     }
 
     post {
         success {
-            echo "Pipeline SUCCEEDED! Ready for release."
+            echo "Deployed! Open http://localhost:8081/${APP_NAME}/ in your browser."
         }
         failure {
-            echo "Pipeline FAILED! Check Console Output and notify the team."
-        }
-        always {
-            echo "Cleaning up..."
+            echo "Pipeline FAILED! Check Console Output."
         }
     }
 }
