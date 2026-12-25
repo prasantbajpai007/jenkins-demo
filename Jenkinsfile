@@ -3,6 +3,7 @@ pipeline {
 
      tools {
             maven 'maven' // Must match the exact Name you set in Jenkins Tools
+            jdk 'jdk'
          }
     environment {
         APP_NAME = "jenkins-demo-app"
